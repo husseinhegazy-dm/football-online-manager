@@ -171,7 +171,7 @@ export class TransferService {
       transfer.save(),
     ]);
 
-    return (player as unknown as PlayerDocument).save();
+    return transfer;
   }
 
   async getTransferListedPlayers(filters: ListPlayerDto): Promise<Player[]> {
