@@ -1,9 +1,51 @@
 import { Module } from '@nestjs/common';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { MongooseModule } from '@nestjs/mongoose';
+import { BullModule } from '@nestjs/bull';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import configuration from './config/configuration';
+import { User, UserSchema } from './schemas/user.schema';
+import { Team, TeamSchema } from './schemas/team.schema';
+import { Player, PlayerSchema } from './schemas/player.schema';
+import { Transfer, TransferSchema } from './schemas/transfer.schema';
+import { AuthModule } from './auth/auth.module';
+import { TeamModule } from './team/team.module';
+import { TransferModule } from './transfer/transfer.module';
 
 @Module({
-  imports: [],
+  imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+      load: [configuration],
+    }),
+    MongooseModule.forRootAsync({
+      imports: [ConfigModule],
+      useFactory: (configService: ConfigService) => ({
+        uri: configService.get<string>('config.database.uri'),
+      }),
+      inject: [ConfigService],
+    }),
+    BullModule.forRootAsync({
+      imports: [ConfigModule],
+      useFactory: (configService: ConfigService) => ({
+        redis: {
+          host: configService.get<string>('config.redis.host'),
+          port: configService.get<number>('config.redis.port'),
+        },
+      }),
+      inject: [ConfigService],
+    }),
+    MongooseModule.forFeature([
+      { name: User.name, schema: UserSchema },
+      { name: Team.name, schema: TeamSchema },
+      { name: Player.name, schema: PlayerSchema },
+      { name: Transfer.name, schema: TransferSchema },
+    ]),
+    AuthModule,
+    TeamModule,
+    TransferModule,
+  ],
   controllers: [AppController],
   providers: [AppService],
 })
