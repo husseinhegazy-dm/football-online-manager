@@ -28,7 +28,7 @@ A Nest.js-based backend API for a football (soccer) team management system with 
 
 1. Clone the repository:
 ```bash
-git clone <repository-url>
+git clone https://github.com/husseinhegazy-dm/football-online-manager.git
 cd football-manager
 ```
 
@@ -48,7 +48,7 @@ Edit the `.env` file with your configuration:
 MONGODB_URI=mongodb://localhost:27017/football-manager
 
 # JWT
-JWT_SECRET=your-super-secret-jwt-key-change-this-in-production
+JWT_SECRET=b1c3e98f4c6d2f9a7e1b4d26c8f0a39dd4e5f7a1b2c9d8e7f1a6c3b49d7e2c5a #Change this in production
 JWT_EXPIRES_IN=7d
 
 # Redis (for background jobs)
@@ -136,16 +136,16 @@ npm run format
 
 | Section | Time Spent | Description |
 |---------|------------|-------------|
-| Project Setup | 30 min | Nest.js initialization, dependency installation, Git setup |
-| Database Schema Design | 45 min | User, Team, Player, Transfer schemas with relationships |
+| Project Setup | 60 min | Nest.js initialization, dependency installation, Git setup |
+| Database Schema Design | 90 min | User, Team, Player, Transfer schemas with relationships |
 | Authentication System | 60 min | JWT auth, combined login/register flow, guards |
-| Team Creation Logic | 90 min | Player generation, background job processing |
-| Transfer Market | 120 min | Buy/sell logic, price calculations, team constraints |
+| Team Creation Logic | 100 min | Player generation, background job processing |
+| Transfer Market | 135 min | Buy/sell logic, price calculations, team constraints |
 | API Documentation | 30 min | Swagger setup, DTOs, endpoint documentation |
-| Testing & Debugging | 45 min | Type fixes, dependency resolution, basic testing |
+| Testing & Debugging | 60 min | Type fixes, dependency resolution, basic testing |
 | Documentation | 30 min | README creation, setup instructions, time tracking |
 
-**Total Time: 7.5 hours**
+**Total Time: 9.5 hours**
 
 ## License
 
