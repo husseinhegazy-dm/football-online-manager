@@ -1,20 +1,13 @@
-import {
-  Injectable,
-  NotFoundException,
-  ConflictException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
-import { InjectQueue } from '@nestjs/bull';
-import { Queue } from 'bull';
+import { Model, Types } from 'mongoose';
 import { Team, TeamDocument } from '../schemas/team.schema';
 import {
   Player,
   PlayerDocument,
   PlayerPosition,
 } from '../schemas/player.schema';
-import { User, UserDocument } from '../schemas/user.schema';
-import { CreateTeamDto, TeamResponseDto } from '../dto/team.dto';
+import { TeamResponseDto } from '../dto/team.dto';
 import { CreatePlayerDto } from '../dto/player.dto';
 
 @Injectable()
@@ -22,44 +15,12 @@ export class TeamService {
   constructor(
     @InjectModel(Team.name) private teamModel: Model<TeamDocument>,
     @InjectModel(Player.name) private playerModel: Model<PlayerDocument>,
-    @InjectModel(User.name) private userModel: Model<UserDocument>,
-    @InjectQueue('team-creation') private teamCreationQueue: Queue,
   ) {}
 
-  async createTeam(
-    userId: string,
-    createTeamDto: CreateTeamDto,
-  ): Promise<TeamResponseDto> {
-    const existingTeam = await this.teamModel.findOne({ userId });
-    if (existingTeam) {
-      throw new ConflictException('User already has a team');
-    }
-
-    const team = new this.teamModel({
-      name: createTeamDto.name,
-      userId,
-      budget: 5000000,
-      status: 'creating',
-    });
-    await team.save();
-
-    // Add team creation job to queue
-    await this.teamCreationQueue.add('create-team', {
-      teamId: team._id,
-      userId,
-    });
-
-    return {
-      id: team._id.toString(),
-      name: team.name,
-      budget: team.budget,
-      playerCount: 0,
-      status: team.status,
-    };
-  }
-
   async getUserTeam(userId: string): Promise<TeamResponseDto> {
-    const team = await this.teamModel.findOne({ userId });
+    const team = await this.teamModel.findOne({
+      userId: new Types.ObjectId(userId),
+    });
     if (!team) {
       throw new NotFoundException('Team not found');
     }
@@ -77,8 +38,35 @@ export class TeamService {
     };
   }
 
+  async updateTeamName(
+    userId: string,
+    newName: string,
+  ): Promise<TeamResponseDto> {
+    const team = await this.teamModel.findOne({
+      userId: new Types.ObjectId(userId),
+    });
+    if (!team) {
+      throw new NotFoundException('Team not found');
+    }
+
+    team.name = newName;
+    await team.save();
+
+    const playerCount = await this.playerModel.countDocuments({
+      teamId: team._id,
+    });
+
+    return {
+      id: team._id.toString(),
+      name: team.name,
+      budget: team.budget,
+      playerCount,
+      status: team.status,
+    };
+  }
+
   async getTeamPlayers(teamId: string): Promise<Player[]> {
-    return this.playerModel.find({ teamId }).exec();
+    return this.playerModel.find({ teamId: new Types.ObjectId(teamId) }).exec();
   }
 
   async generatePlayers(teamId: string): Promise<Player[]> {
@@ -141,7 +129,7 @@ export class TeamService {
   ): Promise<Player> {
     const player = new this.playerModel({
       ...createPlayerDto,
-      teamId,
+      teamId: new Types.ObjectId(teamId),
     });
     return player.save();
   }

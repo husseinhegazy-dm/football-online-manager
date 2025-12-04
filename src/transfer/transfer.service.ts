@@ -6,7 +6,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
+import { Model, Types } from 'mongoose';
 import { Player, PlayerDocument } from '../schemas/player.schema';
 import { Team, TeamDocument } from '../schemas/team.schema';
 import {
@@ -36,12 +36,12 @@ export class TransferService {
     if (!player) {
       throw new NotFoundException('Player not found');
     }
-
-    const team = await this.teamModel.findOne({ userId });
-    if (
-      !team ||
-      (player.teamId as any)._id.toString() !== team._id.toString()
-    ) {
+    console.log("USER", userId)
+    const team = await this.teamModel.findOne({
+      userId: new Types.ObjectId(userId),
+    });
+    console.log(team, player, player.teamId, 'user', userId);
+    if (!team || player?.teamId.toString() !== team?._id?.toString()) {
       throw new UnauthorizedException(
         'You can only list players from your own team',
       );
@@ -69,11 +69,10 @@ export class TransferService {
       throw new NotFoundException('Player not found');
     }
 
-    const team = await this.teamModel.findOne({ userId });
-    if (
-      !team ||
-      (player.teamId as any)._id.toString() !== team._id.toString()
-    ) {
+    const team = await this.teamModel.findOne({
+      userId: new Types.ObjectId(userId),
+    });
+    if (!team || player?.teamId.toString() !== team?._id?.toString()) {
       throw new UnauthorizedException(
         'You can only remove players from your own team',
       );
@@ -102,14 +101,12 @@ export class TransferService {
       throw new ConflictException('Player is not available for transfer');
     }
 
-    const buyerTeam = await this.teamModel.findOne({ userId: buyerUserId });
+    const buyerTeam = await this.teamModel.findOne({ userId: new Types.ObjectId(buyerUserId) });
     if (!buyerTeam) {
       throw new NotFoundException('Buyer team not found');
     }
 
-    const sellerTeam = await this.teamModel.findById(
-      (player.teamId as any)._id,
-    );
+    const sellerTeam = await this.teamModel.findById(player.teamId);
     if (!sellerTeam) {
       throw new NotFoundException('Seller team not found');
     }
@@ -128,6 +125,7 @@ export class TransferService {
     const buyerPlayerCount = await this.playerModel.countDocuments({
       teamId: buyerTeam._id,
     });
+    console.log("buyerPlayerCount",buyerPlayerCount)
     if (buyerPlayerCount >= 25) {
       throw new ConflictException(
         'Buyer team already has maximum number of players (25)',
@@ -137,6 +135,7 @@ export class TransferService {
     const sellerPlayerCount = await this.playerModel.countDocuments({
       teamId: sellerTeam._id,
     });
+    console.log(sellerPlayerCount, sellerTeam._id)
     if (sellerPlayerCount <= 15) {
       throw new ConflictException(
         'Seller team would have less than minimum number of players (15)',

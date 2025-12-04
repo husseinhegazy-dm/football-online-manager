@@ -5,6 +5,8 @@ import {
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { InjectModel } from '@nestjs/mongoose';
+import { InjectQueue } from '@nestjs/bull';
+import { Queue } from 'bull';
 import { Model } from 'mongoose';
 import { User, UserDocument } from '../schemas/user.schema';
 import { AuthResponseDto } from '../dto/auth.dto';
@@ -14,6 +16,7 @@ export class AuthService {
   constructor(
     @InjectModel(User.name) private userModel: Model<UserDocument>,
     private jwtService: JwtService,
+    @InjectQueue('team-creation') private teamCreationQueue: Queue,
   ) {}
 
   async validateUser(
@@ -51,6 +54,11 @@ export class AuthService {
 
     const user = new this.userModel({ email, password });
     await user.save();
+
+    // Add team creation job to queue
+    await this.teamCreationQueue.add('create-team-from-registration', {
+      userId: user._id,
+    });
 
     const payload = { email: user.email, sub: user._id };
     return {

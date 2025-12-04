@@ -14,9 +14,6 @@ export class Team {
   @Prop({ required: true, default: 5000000 })
   budget: number;
 
-  @Prop({ default: [] })
-  playerIds: Types.ObjectId[];
-
   @Prop({ default: 'active' })
   status: string;
 

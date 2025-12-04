@@ -85,7 +85,7 @@ http://localhost:3000/api
 - `GET /auth/profile` - Get user profile
 
 ### Teams
-- `POST /teams` - Create a new team
+- `PATCH /teams` - Update team's name
 - `GET /teams/my-team` - Get user's team
 - `GET /teams/my-players` - Get user's team players
 
@@ -136,16 +136,16 @@ npm run format
 
 | Section | Time Spent | Description |
 |---------|------------|-------------|
-| Project Setup | 60 min | Nest.js initialization, dependency installation, Git setup |
+| Project Setup | 30 min | Nest.js initialization, dependency installation, Git setup |
 | Database Schema Design | 90 min | User, Team, Player, Transfer schemas with relationships |
 | Authentication System | 60 min | JWT auth, combined login/register flow, guards |
-| Team Creation Logic | 100 min | Player generation, background job processing |
-| Transfer Market | 135 min | Buy/sell logic, price calculations, team constraints |
+| Team Creation Logic | 60 min | Player generation, background job processing |
+| Transfer Market | 120 min | Buy/sell logic, price calculations, team constraints |
 | API Documentation | 30 min | Swagger setup, DTOs, endpoint documentation |
 | Testing & Debugging | 60 min | Type fixes, dependency resolution, basic testing |
 | Documentation | 30 min | README creation, setup instructions, time tracking |
 
-**Total Time: 9.5 hours**
+**Total Time: 8 hours**
 
 ## License
 

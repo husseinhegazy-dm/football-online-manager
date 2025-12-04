@@ -1,14 +1,5 @@
-import { IsString } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
-
-export class CreateTeamDto {
-  @ApiProperty({ description: 'Team name' })
-  @IsString()
-  name: string;
-
-  @ApiProperty({ description: 'User ID', required: false })
-  userId?: string;
-}
+import { IsNotEmpty, IsString, MaxLength, MinLength } from 'class-validator';
 
 export class TeamResponseDto {
   @ApiProperty({ description: 'Team ID' })
@@ -25,4 +16,13 @@ export class TeamResponseDto {
 
   @ApiProperty({ description: 'Team status' })
   status: string;
+}
+
+export class UpdateTeamNameDto {
+  @ApiProperty({ description: 'New team name', example: 'Manchester United' })
+  @IsString()
+  @IsNotEmpty()
+  @MinLength(3, { message: 'Team name must be at least 3 characters long' })
+  @MaxLength(50, { message: 'Team name cannot be longer than 50 characters' })
+  name: string;
 }
