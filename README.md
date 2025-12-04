@@ -85,7 +85,7 @@ http://localhost:3000/api
 - `GET /auth/profile` - Get user profile
 
 ### Teams
-- `PATCH /teams` - Update team's name
+- `PATCH /teams/name` - Update team's name
 - `GET /teams/my-team` - Get user's team
 - `GET /teams/my-players` - Get user's team players
 
